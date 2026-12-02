@@ -41,3 +41,4 @@ jobs:
         with:
           name: MERCURY_SE106_PRO-firmware
           path: branch/output/MERCURY_SE106_PRO/*.bin
+          
