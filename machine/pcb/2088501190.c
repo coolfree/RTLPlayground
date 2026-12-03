@@ -9,7 +9,8 @@ __code const struct machine machine = {
     .sds_settings[1].usage = SDS_OFF,
     .reset_pin = GPIO_NA,
     .flash_sio = 1,
-    .mdi_cfg = MDI_CFG(MDI_STRAIGHT, MDI_STRAIGHT, MDI_STRAIGHT, MDI_STRAIGHT),
+// 仅修正 1#、2# 口的反向差分线序
+    .mdi_cfg = MDI_CFG(MDI_REVERSE, MDI_REVERSE, MDI_STRAIGHT, MDI_STRAIGHT),
     .high_leds = { .mux = LED_28_SYS | LED_29, .enable = LED_27 | LED_28_SYS | LED_29 },
     .port_led_set = { 0, 0, 0, 3, 2, 2, 0, 0, 3 },
     .mac_flash_offset = 0,
