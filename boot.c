@@ -315,6 +315,21 @@ void setup_i2c(void) __banked
 		}
 	}
 	reg_write_m(RTL837X_PIN_MUX_1);	
+/* SE106 Pro: Enable I2C1 (GPIO 48/49) and pull TX_DISABLE low on TPT29555 (0x21) */
+	reg_read_m(RTL837X_PIN_MUX_1);
+	sfr_mask_data(1, 0x18, 0x08); // SCL1 -> I2C
+	sfr_mask_data(1, 0x60, 0x20); // SDA1 -> I2C
+	reg_write_m(RTL837X_PIN_MUX_1);
+
+	static __code const uint8_t tpt_regs[4] = { 0x02, 0x03, 0x06, 0x07 };
+	for (uint8_t i = 0; i < 4; i++) {
+		REG_SET(RTL837X_REG_I2C_OUT, 0x00000000);
+		REG_SET(RTL837X_REG_I2C_IN, tpt_regs[i]);
+		REG_SET(RTL837X_REG_I2C_CTRL, 0x0010250d);
+		do {
+			reg_read(RTL837X_REG_I2C_CTRL);
+		} while (SFR_DATA_0 & 0x1);
+	}
 }
 
 
