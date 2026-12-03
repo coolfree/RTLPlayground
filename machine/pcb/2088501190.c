@@ -4,13 +4,16 @@
 __code const struct machine machine = {
     MACHINE_COMMON_SETTING,
     .log_to_phys_port = {NOP, NOP, NOP, 6, 1, 2, 3, 4, 5},
-    // 暂时关闭两个 SFP+ 的 I2C 探测，避免错误 GPIO 引脚触发看门狗重启
-    .sds_settings[0].usage = SDS_OFF,
-    .sds_settings[1].usage = SDS_OFF,
+    // 使用 FIXED_LINK 绕开 I2C 轮询，避免错误引脚触发看门狗重启
+    // 若手头光模块为 2.5G/1G，可将 SDS_10GBASER 对应改为 SDS_2500BASEX / SDS_1000BASEX
+    .sds_settings = {
+        FIXED_LINK(SDS_10GBASER),
+        FIXED_LINK(SDS_10GBASER),
+    },
     .reset_pin = GPIO_NA,
     .flash_sio = 1,
-// 仅修正 1#、2# 口的反向差分线序
-    .mdi_cfg = MDI_CFG(MDI_REVERSE, MDI_REVERSE, MDI_STRAIGHT, MDI_STRAIGHT),
+    // 修正 1#、2# 网口反向差分线序，保持 3#、4# 正序
+    .mdi_cfg = MDI_CFG(MDI_SWAPPED, MDI_SWAPPED, MDI_STRAIGHT, MDI_STRAIGHT),
     .high_leds = { .mux = LED_28_SYS | LED_29, .enable = LED_27 | LED_28_SYS | LED_29 },
     .port_led_set = { 0, 0, 0, 3, 2, 2, 0, 0, 3 },
     .mac_flash_offset = 0,
@@ -47,4 +50,3 @@ __code const struct machine machine = {
 
 MACHINE_CUSTOM_INIT(
 )
-
