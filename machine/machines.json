@@ -265,6 +265,11 @@
     "pcb": "RTL_4GT_2S__V1_04"
   },
   {
+    "machine": "MERCURY_SE106_PRO",
+    "friendly_name": "MERCURY SE106 PRO",
+    "pcb": "2088501190"
+  },
+  {
     "machine": "SIRIVISION_S25G2206FP_V1_1",
     "friendly_name": "SIRIVISION S25G2206FP V1.1",
     "pcb": "S25G2206FP_V1_1"
