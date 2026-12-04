@@ -338,6 +338,12 @@ REG_SET(RTL837X_REG_I2C_OUT, 0x000000ef);
 REG_SET(RTL837X_REG_I2C_IN, 0x06);
 REG_SET(RTL837X_REG_I2C_CTRL, 0x0010250d);
 do { reg_read(RTL837X_REG_I2C_CTRL); } while (SFR_DATA_0 & 0x1);
+/* Read back TPT29555 reg 0x06 before SFP polling starts */
+REG_SET(RTL837X_REG_I2C_IN, 0x06);
+REG_SET(RTL837X_REG_I2C_CTRL, 0x00102509);
+do { reg_read(RTL837X_REG_I2C_CTRL); } while (SFR_DATA_0 & 0x1);
+reg_read_m(RTL837X_REG_I2C_OUT);
+print_string("TPT29555 reg06="); print_byte(sfr_data[0]); write_char('\n');
 }
 
 
