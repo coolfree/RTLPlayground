@@ -22,13 +22,17 @@ __code const struct machine machine = {
     // 修正 1#、2# 网口反向差分线序，保持 3#、4# 正序
     .mdi_cfg = MDI_CFG(MDI_SWAPPED, MDI_SWAPPED, MDI_STRAIGHT, MDI_STRAIGHT),
     .high_leds = { .mux = LED_28_SYS | LED_29, .enable = LED_27 | LED_28_SYS | LED_29 },
-    .port_led_set = { 0, 0, 0, 3, 2, 2, 0, 0, 3 },
+    .port_led_set = { 0, 0, 0, 1, 0, 0, 0, 0, 1 },
     .mac_flash_offset = 0,
     .led_sets = {
-        { /* RJ45 ports 3-4 (normal wiring): Amber */
-            LEDS_1G | LEDS_100M | LEDS_10M | LEDS_LINK | LEDS_ACT,
-            /* Green */
+        { /* Set 0: 1-4# 电口 (LED0=绿: 2.5G, LED1=黄: 1G/100M/10M) */
             LEDS_2G5 | LEDS_LINK | LEDS_ACT,
+            LEDS_1G | LEDS_100M | LEDS_10M | LEDS_LINK | LEDS_ACT,
+            0,
+            0
+        }, { /* Set 1: 5-6# 光口 (LED0=绿: 10G, LED1=黄: 2.5G/1G/100M/10M) */
+            LEDS_10G | LEDS_LINK | LEDS_ACT,
+            LEDS_2G5 | LEDS_1G | LEDS_100M | LEDS_10M | LEDS_LINK | LEDS_ACT,
             0,
             0
         }, {
@@ -36,14 +40,8 @@ __code const struct machine machine = {
             0,
             0,
             0
-        }, { /* RJ45 ports 1-2 (reversed wiring): Green */
-            LEDS_2G5 | LEDS_LINK | LEDS_ACT,
-            /* Amber */
-            LEDS_1G | LEDS_100M | LEDS_10M | LEDS_LINK | LEDS_ACT,
+        }, {
             0,
-            0
-        }, { /* SFP PORT: SINGLE BLUE LED */
-            LEDS_10M | LEDS_100M | LEDS_1G | LEDS_2G5 | LEDS_10G | LEDS_LINK | LEDS_ACT,
             0,
             0,
             0
