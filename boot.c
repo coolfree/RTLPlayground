@@ -316,8 +316,8 @@ void setup_i2c(void) __banked
 	}
 	reg_write_m(RTL837X_PIN_MUX_1);	
 // begin my code
-
-/* SE106 Pro: Enable I2C1 (GPIO 48/49) and set TPT29555 (0x21) Port0 bit2 (TX_DISABLE for port 5) low */
+//********************************************************
+/* SE106 Pro: Enable I2C1 (GPIO 48/49) and set TPT29555 (0x21) Port0 bit0 (6# TX_DISABLE) & bit2 (5# TX_DISABLE) low */
 reg_read_m(RTL837X_PIN_MUX_1);
 sfr_mask_data(1, 0x18, 0x08);
 sfr_mask_data(1, 0x60, 0x20);
@@ -335,12 +335,13 @@ REG_SET(RTL837X_REG_I2C_IN, 0x07);
 REG_SET(RTL837X_REG_I2C_CTRL, 0x0010250d);
 do { reg_read(RTL837X_REG_I2C_CTRL); } while (SFR_DATA_0 & 0x1);
 
-/* 3. Direction register Port 0 (0x06) = 0xfb (bit 2 output low for port 5 TX_DISABLE) */
-REG_SET(RTL837X_REG_I2C_OUT, 0x000000fb);
+/* 3. Direction register Port 0 (0x06) = 0xfa (bits 0 and 2 output low for 6# and 5# TX_DISABLE) */
+REG_SET(RTL837X_REG_I2C_OUT, 0x000000fa);
 REG_SET(RTL837X_REG_I2C_IN, 0x06);
 REG_SET(RTL837X_REG_I2C_CTRL, 0x0010250d);
 do { reg_read(RTL837X_REG_I2C_CTRL); } while (SFR_DATA_0 & 0x1);
 
+//********************************************************
 // end mycode
 }
 
