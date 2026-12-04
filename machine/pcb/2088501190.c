@@ -4,12 +4,19 @@
 __code const struct machine machine = {
     MACHINE_COMMON_SETTING,
     .log_to_phys_port = {NOP, NOP, NOP, 6, 1, 2, 3, 4, 5},
-    // 使用 FIXED_LINK 绕开 I2C 轮询，避免错误引脚触发看门狗重启
-    // 若手头光模块为 2.5G/1G，可将 SDS_10GBASER 对应改为 SDS_2500BASEX / SDS_1000BASEX
-    .sds_settings = {
-        FIXED_LINK(SDS_10GBASER),
-        FIXED_LINK(SDS_10GBASER),
-    },
+/* 6# 光口 (Logical Port 03 / MAC_SDS0) -> I2C0 (SDA0=GPIO47, SCL0=GPIO46) */
+    .sds_settings[0].usage = SDS_SFP,
+    .sds_settings[0].sds_settings_t.sfp.pin_detect = GPIO_NA,
+    .sds_settings[0].sds_settings_t.sfp.pin_los = GPIO_NA,
+    .sds_settings[0].sds_settings_t.sfp.pin_tx_disable = GPIO_NA,
+    .sds_settings[0].sds_settings_t.sfp.i2c = I2CBUS( GPIO47_I2C_SDA0, GPIO46_I2C_SCL0 ),
+
+    /* 5# 光口 (Logical Port 08 / MAC_SDS1) -> I2C3 (SDA3=GPIO41, SCL3=GPIO40) */
+    .sds_settings[1].usage = SDS_SFP,
+    .sds_settings[1].sds_settings_t.sfp.pin_detect = GPIO_NA,
+    .sds_settings[1].sds_settings_t.sfp.pin_los = GPIO_NA,
+    .sds_settings[1].sds_settings_t.sfp.pin_tx_disable = GPIO_NA,
+    .sds_settings[1].sds_settings_t.sfp.i2c = I2CBUS( GPIO41_I2C_SDA3_MDIO1, GPIO40_I2C_SCL3_MDC1 ),
     .reset_pin = GPIO_NA,
     .flash_sio = 1,
     // 修正 1#、2# 网口反向差分线序，保持 3#、4# 正序
