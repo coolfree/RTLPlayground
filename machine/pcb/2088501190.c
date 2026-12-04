@@ -54,6 +54,28 @@ __code const struct machine machine = {
         0x20, 0x3f, 0x3f, 0x11, 0x10, 0x3f, 0x15, 0x3f, 0x14, 0x3f, 0x18, 0x3f, 0x19, 0x3f, 0x3f, 0x3f, 0x3f, 0x3f, 0x1c, 0x3f, 0x3f, 0x1d, 0x3f, 0x3f, 0x3f, 0x0c, 0x3f, 0x3f
     },
 };
-
 MACHINE_CUSTOM_INIT(
+    /* SE106 Pro: Enable I2C1 (GPIO 48/49) and set TPT29555 (0x21) Port0 bit4 (TX_DISABLE) to output low */
+    reg_read_m(RTL837X_PIN_MUX_1);
+    sfr_mask_data(1, 0x18, 0x08);
+    sfr_mask_data(1, 0x60, 0x20);
+    reg_write_m(RTL837X_PIN_MUX_1);
+
+    /* 1. Output register Port 0 (0x02) = 0x00 */
+    REG_SET(RTL837X_REG_I2C_OUT, 0x00000000);
+    REG_SET(RTL837X_REG_I2C_IN, 0x02);
+    REG_SET(RTL837X_REG_I2C_CTRL, 0x0010250d);
+    do { reg_read(RTL837X_REG_I2C_CTRL); } while (SFR_DATA_0 & 0x1);
+
+    /* 2. Direction register Port 1 (0x07) = 0xff (all inputs) */
+    REG_SET(RTL837X_REG_I2C_OUT, 0x000000ff);
+    REG_SET(RTL837X_REG_I2C_IN, 0x07);
+    REG_SET(RTL837X_REG_I2C_CTRL, 0x0010250d);
+    do { reg_read(RTL837X_REG_I2C_CTRL); } while (SFR_DATA_0 & 0x1);
+
+    /* 3. Direction register Port 0 (0x06) = 0xef (only bit 4 output, others input) */
+    REG_SET(RTL837X_REG_I2C_OUT, 0x000000ef);
+    REG_SET(RTL837X_REG_I2C_IN, 0x06);
+    REG_SET(RTL837X_REG_I2C_CTRL, 0x0010250d);
+    do { reg_read(RTL837X_REG_I2C_CTRL); } while (SFR_DATA_0 & 0x1);
 )
