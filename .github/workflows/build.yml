@@ -16,40 +16,35 @@ jobs:
 
     steps:
       - uses: actions/checkout@v6
-        with:
-          path: branch
-
-      - uses: actions/checkout@v6
-        with:
-          path: main
-          ref: main
 
       - name: Install dependencies
         run: |
           apt update
           apt install make gcc g++ pkg-config bison flex libboost-dev patch bzip2 curl ca-certificates xxd jq python-is-python3 libjson-c-dev zlib1g-dev -y
+
       - name: Cache the patched SDCC
         uses: actions/cache@v4
         with:
-          path: branch/toolchain
-          key: sdcc-${{ hashFiles('branch/sdcc/*') }}
+          path: toolchain
+          key: sdcc-${{ hashFiles('sdcc/*') }}
+
       - name: Run the host-side unit tests
-        run: cd branch && make -C test
+        run: make -C test
+
       - name: Check that every machine definition can be compiled without warnings
-        run: cd branch && make machine_check CI=1
-      - name: Make project (4x2/RTL8372)
-        run: mkdir -p /tmp/branch /tmp/main && cd branch && make CI=1 MACHINE="KEEPLINK_KP_9000_6XHML_X2_V1_1" && cp -r output/KEEPLINK_KP_9000_6XHML_X2_V1_1/rtlplayground.map output/KEEPLINK_KP_9000_6XHML_X2_V1_1/rtlplayground.mem output/KEEPLINK_KP_9000_6XHML_X2_V1_1/html_min /tmp/branch/
-      - name: Make project (8x1/RTL8373)
-        run: cd branch && make CI=1 MACHINE="KEEPLINK_KP_9000_9XHML_X_V3_1"
-      - name: Make project with the health instrumentation
-        run: cd branch && make clean && make CI=1 MACHINE="KEEPLINK_KP_9000_6XHML_X2_V1_1" HEALTH=1
-      - name: Make project with the debug output
-        run: cd branch && make clean && make CI=1 MACHINE="KEEPLINK_KP_9000_6XHML_X2_V1_1" DEBUG=1
-      - name: Make main
-        run: |
-          ln -s ../branch/toolchain main/toolchain
-          PATH="$(echo "$PWD"/branch/toolchain/sdcc-*/bin):$PATH"
-          cd main && make CI=1 MACHINE="KEEPLINK_KP_9000_6XHML_X2_V1_1" && cp -r output/KEEPLINK_KP_9000_6XHML_X2_V1_1/rtlplayground.map output/KEEPLINK_KP_9000_6XHML_X2_V1_1/rtlplayground.mem output/KEEPLINK_KP_9000_6XHML_X2_V1_1/html_min /tmp/main/
-      - name: Calculate bank growth
-        run: |
-          bash branch/tools/bank_occupancy.sh KP_9000_6XHML_X2 /tmp/main /tmp/branch >> "$GITHUB_STEP_SUMMARY"
+        run: make machine_check CI=1
+
+      - name: Make project (SIRIVISION_S25G2206FP_V1_1)
+        run: make CI=1 MACHINE="SIRIVISION_S25G2206FP_V1_1"
+
+      - name: Make project (RUIYING_RY_4GT_2SX)
+        run: make CI=1 MACHINE="RUIYING_RY_4GT_2SX"
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: se106pro-firmware
+          path: |
+            output/SIRIVISION_S25G2206FP_V1_1/
+            output/RUIYING_RY_4GT_2SX/
+          if-no-files-found: warn
