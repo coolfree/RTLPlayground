@@ -43,8 +43,8 @@ jobs:
       - name: Upload firmware artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: se106pro-firmware
+          name: S25G2206FP_RY_4GT_2SX-firmware
           path: |
-            output/SIRIVISION_S25G2206FP_V1_1/
-            output/RUIYING_RY_4GT_2SX/
+            output/SIRIVISION_S25G2206FP_V1_1/**/*.bin
+            output/RUIYING_RY_4GT_2SX/**/*.bin
           if-no-files-found: warn
