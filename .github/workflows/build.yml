@@ -40,6 +40,9 @@ jobs:
       - name: Make project (RUIYING_RY_4GT_2SX)
         run: make CI=1 MACHINE="RUIYING_RY_4GT_2SX"
 
+      - name: Make project (RUIYING_RY_8GT_1SX)
+        run: make CI=1 MACHINE="RUIYING_RY_8GT_1SX"
+        
       - name: Upload firmware artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -47,4 +50,5 @@ jobs:
           path: |
             output/SIRIVISION_S25G2206FP_V1_1/**/*.bin
             output/RUIYING_RY_4GT_2SX/**/*.bin
+            output/RUIYING_RY_8GT_1SX/**/*.bin
           if-no-files-found: warn
